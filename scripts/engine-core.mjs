@@ -111,6 +111,7 @@ async function uploadMaster(cfg, file, drivePath, onPct) {
     // rclone counts bytes it has read, not what Drive confirmed: never show 100% before rclone says it's done
     onStderr: (s) => { const m = /(\d+)%/.exec(s.split("\n").filter(Boolean).pop() || ""); if (m) onPct(Math.min(0.99, Number(m[1]) / 100)); },
   }).catch((e) => {
+    if (/invalid_grant/i.test(e.message)) throw new Error("Google Drive login expired: run Fix-Drive.bat on the PC");
     throw /Quota exceeded|rateLimitExceeded|userRateLimitExceeded/i.test(e.message)
       ? new Error("Google Drive is rate-limiting rclone's shared login (use your own Google client ID, see README)") : e;
   });
